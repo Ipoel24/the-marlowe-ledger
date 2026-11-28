@@ -3,7 +3,7 @@
 // re-renders the section it belongs to, so the screen always shows the
 // ledger as it stands. No control is decorative.
 
-import { state, addTransaction, deleteTransaction, editTransaction, toggleBill, adjustEnvelope, contributeToGoal } from './state.js';
+import { state, addTransaction, deleteTransaction, editTransaction, toggleBill, adjustEnvelope, contributeToGoal, visibleTransactions } from './state.js';
 import { renderDashboard, renderTransactions, renderBudgets, renderBills, renderGoals, renderPlanner, renderReports } from './render.js';
 
 const PAGES = {
@@ -123,13 +123,7 @@ app.addEventListener('input', (event) => {
     const table = app.querySelector('.ledger-table tbody');
     const count = app.querySelector('.count');
     if (!table) return;
-    const list = state.transactions
-      .slice()
-      .sort((a, b) => (a.date < b.date ? 1 : -1))
-      .filter((tx) => {
-        if (state.filter !== 'all' && tx.kind !== state.filter) return false;
-        return (tx.merchant + ' ' + tx.category).toLowerCase().includes(state.query.toLowerCase());
-      });
+    const list = visibleTransactions();
     table.innerHTML = list.map((tx) => `<tr>
       <td>${tx.date}</td><td>${tx.merchant}</td><td>${tx.category}</td>
       <td class="num">${tx.kind === 'pay' ? '+' : '−'}$${tx.amount.toLocaleString('en-US')}</td>
